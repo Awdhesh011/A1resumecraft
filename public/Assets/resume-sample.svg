@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="780" viewBox="0 0 640 780" fill="none">
+  <defs>
+    <linearGradient id="page" x1="128" y1="30" x2="526" y2="735" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#fbfbff"/>
+    </linearGradient>
+    <linearGradient id="header" x1="101" y1="53" x2="547" y2="215" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#253153"/>
+      <stop offset="1" stop-color="#424a83"/>
+    </linearGradient>
+    <filter id="shadow" x="48" y="12" width="550" height="748" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="15"/>
+      <feGaussianBlur stdDeviation="17"/>
+      <feColorMatrix values="0 0 0 0 0.16 0 0 0 0 0.19 0 0 0 0 0.32 0 0 0 0.16 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <clipPath id="paper">
+      <rect x="83" y="30" width="480" height="690" rx="8"/>
+    </clipPath>
+  </defs>
+  <circle cx="92" cy="177" r="52" fill="#E8EAFE"/>
+  <circle cx="548" cy="635" r="70" fill="#FDEBD9"/>
+  <g filter="url(#shadow)">
+    <g clip-path="url(#paper)">
+      <rect x="83" y="30" width="480" height="690" fill="url(#page)"/>
+      <rect x="83" y="30" width="480" height="189" fill="url(#header)"/>
+      <rect x="83" y="30" width="8" height="189" fill="#9A8BE8"/>
+      <circle cx="147" cy="104" r="31" fill="#C8C5F5"/>
+      <circle cx="147" cy="94" r="11" fill="#F2D1BF"/>
+      <path d="M126 126c3-14 11-21 21-21s18 7 21 21" fill="#786DAA"/>
+      <path d="M126 126c3-14 11-21 21-21s18 7 21 21" stroke="#E9E9FF" stroke-width="2"/>
+      <text x="194" y="91" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" letter-spacing="-.5">AWADHESH KUMAR</text>
+      <text x="196" y="116" fill="#D9DDF5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="2">CIVIL ENGINEERING STUDENT</text>
+      <rect x="196" y="132" width="42" height="3" rx="1.5" fill="#AAA0F4"/>
+      <text x="196" y="157" fill="#E5E7F5" font-family="Arial, Helvetica, sans-serif" font-size="9">awadhesh@example.com</text>
+      <text x="352" y="157" fill="#E5E7F5" font-family="Arial, Helvetica, sans-serif" font-size="9">India</text>
+      <text x="196" y="177" fill="#E5E7F5" font-family="Arial, Helvetica, sans-serif" font-size="9">+91 9999999900</text>
+      <text x="352" y="177" fill="#E5E7F5" font-family="Arial, Helvetica, sans-serif" font-size="9">Civil Engineering</text>
+
+      <rect x="83" y="219" width="159" height="501" fill="#F4F5FA"/>
+      <rect x="107" y="244" width="110" height="2" rx="1" fill="#7368C7"/>
+      <text x="107" y="266" fill="#33405E" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">SUMMARY</text>
+      <text x="107" y="287" fill="#6F788B" font-family="Arial, Helvetica, sans-serif" font-size="9">Civil Engineering student</text>
+      <text x="107" y="302" fill="#6F788B" font-family="Arial, Helvetica, sans-serif" font-size="9">interested in construction,</text>
+      <text x="107" y="317" fill="#6F788B" font-family="Arial, Helvetica, sans-serif" font-size="9">building projects, AutoCAD</text>
+      <text x="107" y="332" fill="#6F788B" font-family="Arial, Helvetica, sans-serif" font-size="9">and modern construction</text>
+      <text x="107" y="347" fill="#6F788B" font-family="Arial, Helvetica, sans-serif" font-size="9">technology.</text>
+
+      <text x="107" y="383" fill="#33405E" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">SKILLS</text>
+      <text x="107" y="405" fill="#5A568E" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="600">AutoCAD</text>
+      <text x="107" y="425" fill="#5A568E" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="600">MS Excel</text>
+      <text x="107" y="445" fill="#5A568E" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="600">Technical Drawing</text>
+      <text x="107" y="465" fill="#5A568E" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="600">Communication</text>
+      <text x="107" y="485" fill="#5A568E" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="600">Basic Construction</text>
+      <text x="107" y="499" fill="#5A568E" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="600">Knowledge</text>
+
+      <text x="107" y="552" fill="#33405E" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">EDUCATION</text>
+      <text x="107" y="576" fill="#38445F" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700">Diploma in Civil</text>
+      <text x="107" y="590" fill="#38445F" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700">Engineering</text>
+      <text x="107" y="656" fill="#33405E" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">CERTIFICATION</text>
+      <text x="107" y="680" fill="#737D91" font-family="Arial, Helvetica, sans-serif" font-size="8">AutoCAD Certification</text>
+
+      <rect x="267" y="244" width="258" height="2" rx="1" fill="#7368C7"/>
+      <text x="267" y="266" fill="#33405E" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">PROJECTS</text>
+      <circle cx="271" cy="294" r="4" fill="#8478D2"/>
+      <path d="M271 298v120" stroke="#DADBED" stroke-width="1.5"/>
+      <text x="286" y="297" fill="#37425B" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700">Academic Civil Engineering Projects</text>
+      <text x="286" y="319" fill="#766BC1" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="600">Construction · Building projects</text>
+      <text x="286" y="340" fill="#747D90" font-family="Arial, Helvetica, sans-serif" font-size="8">Academic projects focused on construction,</text>
+      <text x="286" y="354" fill="#747D90" font-family="Arial, Helvetica, sans-serif" font-size="8">building projects, AutoCAD, and modern</text>
+      <text x="286" y="368" fill="#747D90" font-family="Arial, Helvetica, sans-serif" font-size="8">construction technology.</text>
+      <rect x="267" y="670" width="258" height="1" fill="#E9EAF1"/>
+      <text x="267" y="692" fill="#9299A8" font-family="Arial, Helvetica, sans-serif" font-size="7" letter-spacing="1">AWADHESH KUMAR  ·  CIVIL ENGINEERING STUDENT</text>
+    </g>
+  </g>
+</svg>
