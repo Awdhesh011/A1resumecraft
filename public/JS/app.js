@@ -35,6 +35,24 @@
     design: "Customize design"
   };
 
+  const DEFAULT_SECTION_ORDER = [
+    "summary", "skills", "experience", "education", "projects",
+    "certifications", "awards", "languages", "achievements", "hobbies"
+  ];
+  const MANAGED_SECTION_LABELS = {
+    summary: "Summary",
+    skills: "Skills",
+    experience: "Experience",
+    education: "Education",
+    projects: "Projects",
+    certifications: "Certifications",
+    awards: "Awards",
+    languages: "Languages",
+    achievements: "Achievements",
+    hobbies: "Hobbies"
+  };
+  let sectionSettings = { order: [...DEFAULT_SECTION_ORDER], hidden: [] };
+
   const emptyResume = {
     fullName: "",
     jobTitle: "",
@@ -53,11 +71,11 @@
     certifications: [],
     customSections: [],
     sectionNames: { ...DEFAULT_SECTION_NAMES },
+    sectionSettings: { order: [...DEFAULT_SECTION_ORDER], hidden: [] },
     template: "modern",
     accent: "#5865e8"
   };
 
-  const AWADHESH_TEMPLATE_ID = "awadhesh-professional-blue";
   const TEMPLATES = [
     { id: "modern", name: "Modern Pro", category: "Professional", recommended: true, tags: ["professional", "ats"] },
     { id: "classic", name: "Classic", category: "Professional", recommended: false, tags: ["professional", "ats", "one-column", "without-photo"] },
@@ -74,9 +92,15 @@
     { id: "harvard", name: "Harvard", category: "ATS Friendly", recommended: false, tags: ["professional", "ats"] },
     { id: "swiss", name: "Swiss", category: "Minimal", recommended: false, tags: ["minimal", "professional", "ats"] },
     { id: "elegant", name: "Elegant", category: "Creative", recommended: false, tags: ["creative", "professional"] },
-    { id: "vertex-elite", name: "Vertex Elite", category: "Professional", recommended: true, tags: ["professional"] },
-    { id: "fusion-creative", name: "Fusion Creative", category: "Creative", recommended: false, tags: ["creative"] },
-    { id: AWADHESH_TEMPLATE_ID, name: "Awadhesh Professional Blue", category: "Professional", recommended: true, tags: ["professional", "ats"] }
+    { id: "fusion", name: "Fusion", category: "Creative", recommended: true, tags: ["creative", "professional"] },
+    { id: "prism", name: "Prism", category: "Professional", recommended: false, tags: ["professional", "creative"] },
+    { id: "ignite", name: "Ignite", category: "Professional", recommended: true, tags: ["professional", "ats"] },
+    { id: "horizon", name: "Horizon", category: "Minimal", recommended: false, tags: ["minimal", "professional"] },
+    { id: "essential", name: "Essential", category: "ATS Friendly", recommended: true, tags: ["ats", "professional", "minimal"] },
+    { id: "magnetic", name: "Magnetic", category: "Creative", recommended: false, tags: ["creative", "professional"] },
+    { id: "maverick", name: "Maverick", category: "Creative", recommended: false, tags: ["creative"] },
+    { id: "visionary", name: "Visionary", category: "Professional", recommended: true, tags: ["professional", "creative"] },
+    { id: "smart", name: "Smart", category: "Technical", recommended: false, tags: ["technical", "ats"] }
   ];
   const SAMPLE_PHOTO = `data:image/svg+xml,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#dce8f3"/><circle cx="60" cy="43" r="22" fill="#8ea5bb"/><path d="M18 120c3-29 19-44 42-44s39 15 42 44" fill="#627f9b"/></svg>'
@@ -151,6 +175,8 @@
     templates: "#resume-templates",
     resume: "#resume-builder",
     compressPdf: "#compress-pdf",
+    splitPdf: "#split-pdf",
+    jpgToPdf: "#jpg-to-pdf",
     calculators: "#calculators",
     planner: "#study-planner",
     mergePdf: "#merge-pdf"
@@ -177,6 +203,8 @@
         templates: "templateGalleryTitle",
         resume: "resumeTitle",
         compressPdf: "compressPdfTitle",
+        splitPdf: "splitPdfTitle",
+        jpgToPdf: "jpgToPdfTitle",
         calculators: "calculatorsTitle",
         planner: "plannerTitle",
         mergePdf: "mergePdfTitle"
@@ -213,7 +241,7 @@
       .map(value => `<span>${escapeHTML(value)}</span>`).join("");
     contact.hidden = false;
     const photo = preview.querySelector("#previewPhoto");
-    const photoTemplate = ["vertex-elite", "fusion-creative", AWADHESH_TEMPLATE_ID].includes(templateId);
+    const photoTemplate = ["fusion", "magnetic", "maverick", "visionary"].includes(templateId);
     photo.hidden = !photoTemplate;
     photo.alt = photoTemplate ? "Sample profile photo placeholder" : "";
     if (photoTemplate) photo.src = SAMPLE_PHOTO;
@@ -372,6 +400,46 @@
 
   function normalizeHeading(value) {
     return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function createSectionId() {
+    return window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `section-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  function getManagedSectionKey(section) {
+    const title = normalizeHeading(section.title || "");
+    if (title === "award" || title === "awards") return "awards";
+    if (title === "achievement" || title === "achievements") return "achievements";
+    return `custom:${section.id}`;
+  }
+
+  function normalizeCustomSections(sections) {
+    const usedIds = new Set();
+    return sections.map(section => {
+      let id = typeof section.id === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(section.id)
+        ? section.id
+        : "";
+      if (!id || usedIds.has(id)) id = createSectionId();
+      usedIds.add(id);
+      return { ...section, id };
+    });
+  }
+
+  function normalizeSectionSettings(settings, sections) {
+    const customKeys = sections.map(getManagedSectionKey);
+    const availableKeys = new Set([...DEFAULT_SECTION_ORDER, ...customKeys]);
+    const order = Array.isArray(settings?.order)
+      ? settings.order.filter((key, index, list) => availableKeys.has(key) && list.indexOf(key) === index)
+      : [];
+    [...DEFAULT_SECTION_ORDER, ...customKeys].forEach(key => {
+      if (!order.includes(key)) order.push(key);
+    });
+    const hidden = Array.isArray(settings?.hidden)
+      ? [...new Set(settings.hidden.filter(key => availableKeys.has(key)))]
+      : [];
+    return { order, hidden };
   }
 
   function matchResumeHeading(line) {
@@ -697,7 +765,14 @@
           createField("Project details", "details", item.details, { full: true, multiline: true });
       }
       return `<div class="repeat-card" data-type="${type}" data-index="${index}">
-        <div class="repeat-card-head"><strong>${labels[type]} ${index + 1}</strong><button type="button" class="remove-item" aria-label="Remove ${labels[type].toLowerCase()}" data-remove="${type}" data-index="${index}">×</button></div>
+        <div class="repeat-card-head">
+          <strong>${labels[type]} ${index + 1}</strong>
+          <span class="repeat-card-actions">
+            <button type="button" class="repeat-order-button" data-repeat-move="up" data-type="${type}" data-index="${index}" aria-label="Move ${labels[type].toLowerCase()} ${index + 1} up"${index === 0 ? " disabled" : ""}>↑</button>
+            <button type="button" class="repeat-order-button" data-repeat-move="down" data-type="${type}" data-index="${index}" aria-label="Move ${labels[type].toLowerCase()} ${index + 1} down"${index === items.length - 1 ? " disabled" : ""}>↓</button>
+            <button type="button" class="remove-item" aria-label="Remove ${labels[type].toLowerCase()} ${index + 1}" data-remove="${type}" data-index="${index}">×</button>
+          </span>
+        </div>
         <div class="repeat-fields">${fields}</div>
       </div>`;
     }).join("");
@@ -705,6 +780,7 @@
 
   function readCustomSections() {
     return $$("#customSectionList .custom-section-card").map(card => ({
+      id: card.dataset.customId,
       title: $("[data-custom-title]", card).value.trim(),
       content: $("[data-custom-content]", card).value.trim()
     }));
@@ -712,7 +788,7 @@
 
   function renderCustomSections(sections) {
     $("#customSectionList").innerHTML = sections.map((section, index) => `
-      <div class="repeat-card custom-section-card" data-custom-index="${index}">
+      <div class="repeat-card custom-section-card" data-custom-index="${index}" data-custom-id="${escapeHTML(section.id || "")}">
         <div class="repeat-card-head">
           <strong>Custom section ${index + 1}</strong>
           <button type="button" class="remove-item" aria-label="Remove custom section" data-custom-remove="${index}">×</button>
@@ -819,6 +895,7 @@
       certifications: readRepeat("certification"),
       customSections: readCustomSections(),
       sectionNames: readSectionNames(),
+      sectionSettings: { order: [...sectionSettings.order], hidden: [...sectionSettings.hidden] },
       template: $("#templateSelect").value,
       accent: $("#accentColor").value,
       photoData
@@ -852,6 +929,228 @@
     $(`#${id}`).hidden = !visible;
   }
 
+  function isSectionEnabled(key) {
+    return !sectionSettings.hidden.includes(key);
+  }
+
+  function getSectionTip(key) {
+    const tips = {
+      personalDetails: ["Make it easy to reach you", "Use a professional email, a current phone number, and one clean location line. Add a LinkedIn or portfolio URL only if it is up to date."],
+      summary: ["Lead with your strengths", "Write two or three concise sentences with your discipline, strongest skills, and the kind of role you want. Civil engineering students can name a focus such as structures, transportation, or construction."],
+      skills: ["Make skills specific", "List tools and methods you can confidently discuss. Civil engineering examples include AutoCAD, Revit, ETABS, surveying, quantity takeoffs, and project scheduling."],
+      experience: ["Show your contribution", "Start bullets with action verbs and add scope or outcomes. For site placements, describe the project stage, safety practices, drawings, inspections, or quantities you supported."],
+      education: ["Keep relevant study visible", "Include your qualification, institution, and dates. Add relevant coursework, design studios, or a strong grade when it supports the role."],
+      projects: ["Explain the engineering challenge", "Describe the goal, your role, tools, constraints, and result. For civil projects, include scale, materials, codes, safety, or a measured design outcome where relevant."],
+      certifications: ["Include recognized credentials", "Use the official certification name, issuing body, and date. List software training only when it is relevant and you can explain what you learned."],
+      awards: ["Give the award context", "Name the awarding organization and date, then add a short note explaining the achievement or selection criteria."],
+      languages: ["Be clear about proficiency", "List each language separately and use an honest, consistent level such as conversational, professional, or fluent."],
+      achievements: ["Keep achievements verifiable", "Choose relevant results, leadership, competitions, or community contributions. Use numbers or evidence when you can."],
+      hobbies: ["Keep interests brief", "Include a few genuine interests that add context or show useful qualities. Leave out details that do not support your professional story."],
+      custom: ["Make the section purposeful", "Choose a familiar heading and keep its content focused on evidence that strengthens your application."]
+    };
+    return tips[key] || tips.custom;
+  }
+
+  function updateSectionTip(key = "general") {
+    const content = key === "general"
+      ? ["Start with the essentials", "Use clear, specific language. Lead with relevant experience and add measurable results where you can."]
+      : getSectionTip(key);
+    $("#sectionTipTitle").textContent = content[0];
+    $("#sectionTipText").textContent = content[1];
+  }
+
+  function getManageableSections(data = getData()) {
+    const presetSections = DEFAULT_SECTION_ORDER.map(key => {
+      const customSection = data.customSections.find(section => getManagedSectionKey(section) === key);
+      return {
+        key,
+        title: customSection?.title || MANAGED_SECTION_LABELS[key],
+        customId: customSection?.id || "",
+        custom: !!customSection,
+        enabled: key !== "awards" && key !== "achievements" || !!customSection
+      };
+    });
+    const customSections = data.customSections
+      .filter(section => !["awards", "achievements"].includes(getManagedSectionKey(section)))
+      .map(section => ({
+        key: getManagedSectionKey(section),
+        title: section.title || "Untitled section",
+        customId: section.id,
+        custom: true,
+        enabled: true
+      }));
+    return [...presetSections, ...customSections]
+      .map(section => ({
+        ...section,
+        checked: section.enabled && isSectionEnabled(section.key)
+      }))
+      .sort((left, right) => sectionSettings.order.indexOf(left.key) - sectionSettings.order.indexOf(right.key));
+  }
+
+  function renderManageSections(data = getData()) {
+    const list = $("#manageSectionList");
+    if (!list) return;
+    const sections = getManageableSections(data);
+    const signature = JSON.stringify(sections.map(section => [
+      section.key,
+      section.title,
+      section.customId,
+      section.custom,
+      section.enabled,
+      section.checked
+    ]));
+    if (list.dataset.sectionSignature === signature) return;
+    list.dataset.sectionSignature = signature;
+    list.innerHTML = sections.map((section, index) => `
+      <li class="manage-section-item" draggable="true" data-managed-section="${escapeHTML(section.key)}">
+        <span class="manage-section-grip" aria-hidden="true" title="Drag to reorder">⠿</span>
+        <div class="manage-section-main">
+          <div class="manage-section-title-row">
+            <strong title="${escapeHTML(section.title)}">${escapeHTML(section.title)}</strong>
+            <div class="section-switch">
+              <button type="button" class="section-switch-track" role="switch" data-section-toggle="${escapeHTML(section.key)}" aria-label="Show ${escapeHTML(section.title)} in resume" aria-checked="${section.checked}"></button>
+            </div>
+          </div>
+          <div class="manage-section-actions">
+            <button type="button" class="section-order-button" data-section-move="up" data-section-key="${escapeHTML(section.key)}" aria-label="Move ${escapeHTML(section.title)} up"${index === 0 ? " disabled" : ""}>↑</button>
+            <button type="button" class="section-order-button" data-section-move="down" data-section-key="${escapeHTML(section.key)}" aria-label="Move ${escapeHTML(section.title)} down"${index === sections.length - 1 ? " disabled" : ""}>↓</button>
+            <button type="button" class="section-edit-button" data-section-edit="${escapeHTML(section.key)}">Edit</button>
+            ${section.custom ? `<button type="button" class="section-delete-button" data-section-delete="${escapeHTML(section.key)}" aria-label="Delete ${escapeHTML(section.title)}">×</button>` : ""}
+          </div>
+        </div>
+      </li>
+    `).join("");
+  }
+
+  function focusEditorSection(key) {
+    updateSectionTip(key === "personalDetails" ? key : key.startsWith("custom:") ? "custom" : key);
+    const fieldTargets = {
+      personalDetails: '[name="fullName"]',
+      summary: '[name="summary"]',
+      skills: '[data-tag-input="technicalSkills"]',
+      experience: "#experienceList [data-key='role']",
+      education: "#educationList [data-key='degree']",
+      projects: "#projectList [data-key='name']",
+      certifications: "#certificationList [data-key='name']",
+      languages: '[data-tag-input="languages"]',
+      hobbies: '[data-tag-input="hobbies"]'
+    };
+    if (key === "awards" || key === "achievements" || key.startsWith("custom:")) {
+      const sectionId = key.startsWith("custom:") ? key.slice("custom:".length) :
+        readCustomSections().find(section => getManagedSectionKey(section) === key)?.id;
+      const sectionCard = $$("#customSectionList .custom-section-card")
+        .find(card => card.dataset.customId === sectionId);
+      const titleField = sectionCard && $("[data-custom-title]", sectionCard);
+      if (titleField) {
+        titleField.focus();
+        return;
+      }
+      if (key === "awards" || key === "achievements") {
+        const preset = { id: createSectionId(), title: MANAGED_SECTION_LABELS[key], content: "" };
+        const sections = readCustomSections();
+        sections.push(preset);
+        sectionSettings.order.push(key);
+        renderCustomSections(sections);
+        refresh();
+        $$("#customSectionList .custom-section-card").find(card => card.dataset.customId === preset.id)?.querySelector("[data-custom-title]")?.focus();
+      } else {
+        focusEditorSection("customSections");
+      }
+      return;
+    }
+
+    let target = fieldTargets[key] ? $(fieldTargets[key]) : null;
+    if (!target && key === "experience") target = $("#addExperience");
+    if (!target && key === "education") target = $("#addEducation");
+    if (!target && key === "projects") target = $("#addProject");
+    if (!target && key === "certifications") target = $("#addCertification");
+    if (!target && key === "languages") target = $('[data-tag-input="languages"]');
+    if (!target && key === "hobbies") target = $('[data-tag-input="hobbies"]');
+    if (!target && key === "customSections") target = $("#addCustomSection");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+    } else {
+      $(`#editor${key.charAt(0).toUpperCase()}${key.slice(1)}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function setSectionEnabled(key, enabled) {
+    const customSections = readCustomSections();
+    const existing = customSections.find(section => getManagedSectionKey(section) === key);
+    if (enabled && (key === "awards" || key === "achievements") && !existing) {
+      customSections.push({ id: createSectionId(), title: MANAGED_SECTION_LABELS[key], content: "" });
+      sectionSettings.order.push(key);
+      renderCustomSections(customSections);
+    }
+    if (enabled) sectionSettings.hidden = sectionSettings.hidden.filter(item => item !== key);
+    else if (!sectionSettings.hidden.includes(key)) sectionSettings.hidden.push(key);
+    refresh();
+  }
+
+  function reorderSections(sourceKey, targetKey) {
+    if (!sourceKey || !targetKey || sourceKey === targetKey) return;
+    const order = [...sectionSettings.order];
+    const sourceIndex = order.indexOf(sourceKey);
+    const targetIndex = order.indexOf(targetKey);
+    if (sourceIndex < 0 || targetIndex < 0) return;
+    order.splice(sourceIndex, 1);
+    order.splice(targetIndex, 0, sourceKey);
+    sectionSettings.order = order;
+    refresh();
+  }
+
+  function moveManagedSection(key, direction) {
+    const index = sectionSettings.order.indexOf(key);
+    const destination = index + direction;
+    if (index < 0 || destination < 0 || destination >= sectionSettings.order.length) return;
+    reorderSections(key, sectionSettings.order[destination]);
+    $(`[data-section-move="up"][data-section-key="${key}"]`)?.focus();
+  }
+
+  function applySectionOrder(data) {
+    const paper = $("#resumePaper");
+    const body = $(".resume-body", paper);
+    const customContainer = $("#customSectionsPreview");
+    const customOrder = new Map(sectionSettings.order.map((key, index) => [key, index]));
+    [...customContainer.children]
+      .sort((left, right) => (customOrder.get(left.dataset.sectionKey) ?? Number.MAX_SAFE_INTEGER) -
+        (customOrder.get(right.dataset.sectionKey) ?? Number.MAX_SAFE_INTEGER))
+      .forEach(section => customContainer.append(section));
+
+    const sectionNodes = {
+      summary: [$("#summarySection")],
+      skills: [$("#technicalSkillsSection"), $("#softSkillsSection")],
+      experience: [$("#experienceSection")],
+      education: [$("#educationSection")],
+      projects: [$("#projectsSection")],
+      certifications: [$("#certificationsSection")],
+      awards: [customContainer],
+      languages: [$("#languagesSection")],
+      achievements: [customContainer],
+      hobbies: [$("#hobbiesSection")]
+    };
+    const nodes = [];
+    sectionSettings.order.forEach(key => {
+      const mapped = sectionNodes[key] || (key.startsWith("custom:") ? [customContainer] : []);
+      mapped.forEach(node => {
+        if (node !== customContainer || !nodes.includes(customContainer)) {
+          if (!nodes.includes(node)) nodes.push(node);
+        }
+      });
+    });
+    [...body.children].forEach(node => {
+      if (!nodes.includes(node)) nodes.push(node);
+    });
+    body.append(...nodes);
+
+    const defaultOrder = [...DEFAULT_SECTION_ORDER, ...data.customSections
+      .map(getManagedSectionKey)
+      .filter(key => !DEFAULT_SECTION_ORDER.includes(key))];
+    const hasManualOrder = defaultOrder.join("|") !== sectionSettings.order.join("|");
+    paper.toggleAttribute("data-manual-section-order", hasManualOrder);
+  }
+
   function getSummaryHeading(template, sectionNames) {
     if (sectionNames.summary !== DEFAULT_SECTION_NAMES.summary) return sectionNames.summary;
     if (sectionNames.profile !== DEFAULT_SECTION_NAMES.profile) return sectionNames.profile;
@@ -869,6 +1168,9 @@
         element.spellcheck = enabled;
       });
     $("#inlineEditHint").hidden = !enabled;
+    const toggle = $("#inlineEditToggle");
+    toggle.setAttribute("aria-pressed", String(enabled));
+    toggle.textContent = enabled ? "Editing on" : "Click to edit";
   }
 
   function readInlineText(element) {
@@ -945,7 +1247,7 @@
     }
     $("#previewSummary").textContent = data.summary;
     $("#previewSummary").dataset.inlineField = "summary";
-    setSectionVisibility("summarySection", !!data.summary);
+    setSectionVisibility("summarySection", !!data.summary && isSectionEnabled("summary"));
     const contactDetails = data.template === "peach"
       ? [["phone", data.phone], ["email", data.email], ["location", data.location], ["website", data.website]]
       : [["email", data.email], ["phone", data.phone], ["location", data.location], ["website", data.website]];
@@ -956,32 +1258,38 @@
     $("#previewExperience").innerHTML = renderEntries(data.experience, "experience");
     $("#previewProjects").innerHTML = renderEntries(data.projects, "project");
     $("#previewCertifications").innerHTML = renderEntries(data.certifications, "certification");
-    $("#customSectionsPreview").innerHTML = data.customSections
+    const visibleCustomSections = data.customSections
       .map((section, index) => ({ section, index }))
-      .filter(({ section }) => section.title || section.content)
-      .map(({ section, index }) => `<section class="resume-section custom-resume-section"><h2 data-inline-custom="title" data-inline-index="${index}">${escapeHTML(section.title || "Additional information")}</h2>${section.content ? `<p data-inline-custom="content" data-inline-index="${index}">${escapeHTML(section.content)}</p>` : ""}</section>`)
+      .filter(({ section }) => (section.title || section.content) && isSectionEnabled(getManagedSectionKey(section)))
+      .sort((left, right) => sectionSettings.order.indexOf(getManagedSectionKey(left.section)) -
+        sectionSettings.order.indexOf(getManagedSectionKey(right.section)));
+    $("#customSectionsPreview").innerHTML = visibleCustomSections
+      .map(({ section, index }) => {
+        const key = getManagedSectionKey(section);
+        return `<section class="resume-section custom-resume-section" data-section-key="${escapeHTML(key)}" data-preview-section="${escapeHTML(key)}"><h2 data-inline-custom="title" data-inline-index="${index}">${escapeHTML(section.title || "Additional information")}</h2>${section.content ? `<p data-inline-custom="content" data-inline-index="${index}">${escapeHTML(section.content)}</p>` : ""}</section>`;
+      })
       .join("");
-    setSectionVisibility("customSectionsPreview", data.customSections.some(section => section.title || section.content));
-    setSectionVisibility("educationSection", data.education.some(item => Object.values(item).some(Boolean)));
-    setSectionVisibility("experienceSection", data.experience.some(item => Object.values(item).some(Boolean)));
-    setSectionVisibility("projectsSection", data.projects.some(item => Object.values(item).some(Boolean)));
-    setSectionVisibility("certificationsSection", data.certifications.some(item => Object.values(item).some(Boolean)));
+    setSectionVisibility("customSectionsPreview", visibleCustomSections.length > 0);
+    setSectionVisibility("educationSection", isSectionEnabled("education") && data.education.some(item => Object.values(item).some(Boolean)));
+    setSectionVisibility("experienceSection", isSectionEnabled("experience") && data.experience.some(item => Object.values(item).some(Boolean)));
+    setSectionVisibility("projectsSection", isSectionEnabled("projects") && data.projects.some(item => Object.values(item).some(Boolean)));
+    setSectionVisibility("certificationsSection", isSectionEnabled("certifications") && data.certifications.some(item => Object.values(item).some(Boolean)));
 
     const technicalSkills = parseSkills(data.technicalSkills || data.skills || "");
     $("#previewTechnicalSkills").innerHTML = technicalSkills.map((skill, index) => `<li data-inline-skill="technicalSkills" data-inline-index="${index}">${escapeHTML(skill)}</li>`).join("");
-    setSectionVisibility("technicalSkillsSection", technicalSkills.length > 0);
+    setSectionVisibility("technicalSkillsSection", isSectionEnabled("skills") && technicalSkills.length > 0);
 
     const softSkills = parseSkills(data.softSkills || "");
     $("#previewSoftSkills").innerHTML = softSkills.map((skill, index) => `<li data-inline-skill="softSkills" data-inline-index="${index}">${escapeHTML(skill)}</li>`).join("");
-    setSectionVisibility("softSkillsSection", softSkills.length > 0);
+    setSectionVisibility("softSkillsSection", isSectionEnabled("skills") && softSkills.length > 0);
 
     const languages = parseSkills(data.languages || "");
     $("#previewLanguages").innerHTML = languages.map((language, index) => `<li data-inline-skill="languages" data-inline-index="${index}">${escapeHTML(language)}</li>`).join("");
-    setSectionVisibility("languagesSection", languages.length > 0);
+    setSectionVisibility("languagesSection", isSectionEnabled("languages") && languages.length > 0);
 
     const hobbies = parseSkills(data.hobbies || "");
     $("#previewHobbies").innerHTML = hobbies.map((item, index) => `<li data-inline-skill="hobbies" data-inline-index="${index}">${escapeHTML(item)}</li>`).join("");
-    setSectionVisibility("hobbiesSection", hobbies.length > 0);
+    setSectionVisibility("hobbiesSection", isSectionEnabled("hobbies") && hobbies.length > 0);
 
     $("#summarySection h2").textContent = getSummaryHeading(data.template, sectionNames);
     $("#educationSection h2").textContent = sectionNames.education || DEFAULT_SECTION_NAMES.education;
@@ -1008,7 +1316,8 @@
     ].forEach(([key, selector]) => {
       $(selector).dataset.inlineSectionName = key;
     });
-    setInlineEditingEnabled(paper, data.template === AWADHESH_TEMPLATE_ID);
+    applySectionOrder(data);
+    setInlineEditingEnabled(paper, false);
     updateProgress(data);
   }
 
@@ -1099,8 +1408,11 @@
   function refresh() {
     ["technicalSkills", "softSkills", "languages", "hobbies"].forEach(syncTagGroup);
     const data = getData();
+    sectionSettings = normalizeSectionSettings(sectionSettings, data.customSections);
+    data.sectionSettings = { order: [...sectionSettings.order], hidden: [...sectionSettings.hidden] };
     renderPreview(data);
     scheduleResumeFit();
+    renderManageSections(data);
     saveData();
   }
 
@@ -1126,7 +1438,9 @@
     renderRepeatList("experience", Array.isArray(data.experience) ? data.experience : []);
     renderRepeatList("project", Array.isArray(data.projects) ? data.projects : []);
     renderRepeatList("certification", Array.isArray(data.certifications) ? data.certifications : []);
-    renderCustomSections(Array.isArray(data.customSections) ? data.customSections : []);
+    const customSections = normalizeCustomSections(Array.isArray(data.customSections) ? data.customSections : []);
+    sectionSettings = normalizeSectionSettings(data.sectionSettings, customSections);
+    renderCustomSections(customSections);
     refresh();
   }
 
@@ -1152,13 +1466,25 @@
     refresh();
   }
 
+  function moveRepeatItem(type, index, direction) {
+    const items = readRepeat(type);
+    const destination = index + direction;
+    if (destination < 0 || destination >= items.length) return;
+    [items[index], items[destination]] = [items[destination], items[index]];
+    renderRepeatList(type, items);
+    refresh();
+    $(`#${type}List .repeat-card[data-index="${destination}"] [data-key]`)?.focus();
+  }
+
   function addCustomSection() {
     const sections = readCustomSections();
     if (sections.length >= 10) {
       showToast("You can add up to 10 custom sections.");
       return;
     }
-    sections.push({ title: "", content: "" });
+    const section = { id: createSectionId(), title: "", content: "" };
+    sections.push(section);
+    sectionSettings.order.push(getManagedSectionKey(section));
     renderCustomSections(sections);
     refresh();
     const titleInput = $("#customSectionList .custom-section-card:last-child [data-custom-title]");
@@ -1167,7 +1493,12 @@
 
   function removeCustomSection(index) {
     const sections = readCustomSections();
-    sections.splice(index, 1);
+    const [removed] = sections.splice(index, 1);
+    if (removed) {
+      const key = getManagedSectionKey(removed);
+      sectionSettings.order = sectionSettings.order.filter(item => item !== key);
+      sectionSettings.hidden = sectionSettings.hidden.filter(item => item !== key);
+    }
     renderCustomSections(sections);
     refresh();
   }
@@ -1699,6 +2030,86 @@
     editable.textContent = readInlineText(editable);
     refresh();
   });
+  $("#inlineEditToggle").addEventListener("click", event => {
+    const enabled = event.currentTarget.getAttribute("aria-pressed") !== "true";
+    setInlineEditingEnabled($("#resumePaper"), enabled);
+    if (enabled) $("#inlineEditHint").hidden = false;
+  });
+  $("#resumePaper").addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    const paper = $("#resumePaper");
+    const editable = event.target.closest("[data-inline-field], [data-inline-entry], [data-inline-skill], [data-inline-section-name], [data-inline-custom]");
+    if (editable) {
+      if (!paper.hasAttribute("data-inline-editing")) setInlineEditingEnabled(paper, true);
+      editable.focus();
+      const section = editable.closest("[data-preview-section]");
+      if (section) updateSectionTip(section.dataset.previewSection.startsWith("custom:") ? "custom" : section.dataset.previewSection);
+      return;
+    }
+    const section = event.target.closest("[data-preview-section]");
+    if (section) focusEditorSection(section.dataset.previewSection);
+  });
+  $("#saveChangesButton").addEventListener("click", () => {
+    refresh();
+    showToast("Resume changes saved on this device.");
+  });
+  $("#manageAddSection").addEventListener("click", addCustomSection);
+  $("#manageSectionList").addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    const toggle = event.target.closest("[data-section-toggle]");
+    if (toggle) {
+      const key = toggle.dataset.sectionToggle;
+      updateSectionTip(key.startsWith("custom:") ? "custom" : key);
+      setSectionEnabled(key, toggle.getAttribute("aria-checked") !== "true");
+      return;
+    }
+    const editButton = event.target.closest("[data-section-edit]");
+    if (editButton) {
+      focusEditorSection(editButton.dataset.sectionEdit);
+      return;
+    }
+    const moveButton = event.target.closest("[data-section-move]");
+    if (moveButton) {
+      moveManagedSection(moveButton.dataset.sectionKey, moveButton.dataset.sectionMove === "up" ? -1 : 1);
+      return;
+    }
+    const deleteButton = event.target.closest("[data-section-delete]");
+    if (deleteButton) {
+      const key = deleteButton.dataset.sectionDelete;
+      const sectionId = key.startsWith("custom:") ? key.slice("custom:".length) :
+        readCustomSections().find(section => getManagedSectionKey(section) === key)?.id;
+      const sectionIndex = readCustomSections().findIndex(section => section.id === sectionId);
+      if (sectionIndex >= 0) removeCustomSection(sectionIndex);
+    }
+  });
+  $("#manageSectionList").addEventListener("dragstart", event => {
+    const item = event.target instanceof Element ? event.target.closest("[data-managed-section]") : null;
+    if (!item || event.target.closest("button, input")) return;
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", item.dataset.managedSection);
+    }
+    item.classList.add("is-dragging");
+  });
+  $("#manageSectionList").addEventListener("dragover", event => {
+    const item = event.target instanceof Element ? event.target.closest("[data-managed-section]") : null;
+    if (item) event.preventDefault();
+  });
+  $("#manageSectionList").addEventListener("drop", event => {
+    const item = event.target instanceof Element ? event.target.closest("[data-managed-section]") : null;
+    if (!item) return;
+    event.preventDefault();
+    const sourceKey = event.dataTransfer?.getData("text/plain");
+    reorderSections(sourceKey, item.dataset.managedSection);
+  });
+  $("#manageSectionList").addEventListener("dragend", event => {
+    if (event.target instanceof Element) event.target.closest("[data-managed-section]")?.classList.remove("is-dragging");
+  });
+  $("#manageSectionList").addEventListener("focusin", event => {
+    if (!(event.target instanceof Element)) return;
+    const item = event.target.closest("[data-managed-section]");
+    if (item) updateSectionTip(item.dataset.managedSection.startsWith("custom:") ? "custom" : item.dataset.managedSection);
+  });
   $("#templateFilters").addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
     const filterButton = event.target.closest("[data-template-filter]");
@@ -1720,11 +2131,16 @@
     }
     const previewButton = event.target.closest("[data-template-preview]");
     if (previewButton) {
-      openTemplatePreview(previewButton.dataset.templatePreview);
+      useTemplate(previewButton.dataset.templatePreview);
       return;
     }
     const useButton = event.target.closest("[data-template-use]");
-    if (useButton) useTemplate(useButton.dataset.templateUse);
+    if (useButton) {
+      useTemplate(useButton.dataset.templateUse);
+      return;
+    }
+    const templateCard = event.target.closest("[data-template-card]");
+    if (templateCard) useTemplate(templateCard.dataset.templateCard);
   });
   $("#previewColorOptions").addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
@@ -1901,6 +2317,11 @@
       removeItem(itemRemoveButton.dataset.remove, Number(itemRemoveButton.dataset.index));
       return;
     }
+    const repeatMoveButton = event.target.closest("[data-repeat-move]");
+    if (repeatMoveButton) {
+      moveRepeatItem(repeatMoveButton.dataset.type, Number(repeatMoveButton.dataset.index), repeatMoveButton.dataset.repeatMove === "up" ? -1 : 1);
+      return;
+    }
     const customRemoveButton = event.target.closest("[data-custom-remove]");
     if (customRemoveButton) removeCustomSection(Number(customRemoveButton.dataset.customRemove));
   });
@@ -1913,6 +2334,13 @@
   });
   document.addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
+    const templateLaunch = event.target.closest("[data-template-launch]");
+    if (templateLaunch) {
+      event.preventDefault();
+      useTemplate(templateLaunch.dataset.templateLaunch);
+      setNavigationMenuOpen(false);
+      return;
+    }
     const link = event.target.closest("[data-view-link]");
     if (!link) return;
     event.preventDefault();
