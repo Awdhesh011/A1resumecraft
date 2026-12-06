@@ -9,6 +9,9 @@
   const topbar = $(".topbar");
   const mobileMenuToggle = $("#mobileMenuToggle");
   let zoom = 100;
+  let editMode = true;
+  let mobileSectionIndex = 0;
+  let mobilePreviewVisible = false;
   let fitFrame = 0;
   let toastTimer;
   let photoData = "";
@@ -52,6 +55,20 @@
     hobbies: "Hobbies"
   };
   let sectionSettings = { order: [...DEFAULT_SECTION_ORDER], hidden: [] };
+  const MOBILE_EDITOR_SECTIONS = [
+    { key: "personalDetails", label: "Personal Details" },
+    { key: "summary", label: "Professional Summary" },
+    { key: "education", label: "Education" },
+    { key: "technicalSkills", label: "Technical Skills" },
+    { key: "softSkills", label: "Soft Skills" },
+    { key: "experience", label: "Experience" },
+    { key: "projects", label: "Projects" },
+    { key: "certifications", label: "Certifications" },
+    { key: "achievements", label: "Achievements" },
+    { key: "languages", label: "Languages" },
+    { key: "hobbies", label: "Hobbies" },
+    { key: "design", label: "Design & layout" }
+  ];
 
   const emptyResume = {
     fullName: "",
@@ -1024,6 +1041,13 @@
 
   function focusEditorSection(key) {
     updateSectionTip(key === "personalDetails" ? key : key.startsWith("custom:") ? "custom" : key);
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      const mobileKey = key.startsWith("custom:") || key === "customSections" ||
+        key === "awards" || key === "achievements" ? "achievements" :
+        key === "skills" ? "technicalSkills" : key;
+      const mobileIndex = MOBILE_EDITOR_SECTIONS.findIndex(section => section.key === mobileKey);
+      if (mobileIndex >= 0) setActiveMobileSection(mobileIndex);
+    }
     const fieldTargets = {
       personalDetails: '[name="fullName"]',
       summary: '[name="summary"]',
@@ -1396,6 +1420,137 @@
       "A few details can make a big difference.";
   }
 
+  function setMobileEditorSections() {
+    const mark = (key, selectors) => selectors.forEach(selector => {
+      const element = $(selector);
+      if (element) element.dataset.mobileSection = key;
+    });
+
+    mark("personalDetails", [
+      "#editorPersonalDetails",
+      "#resumeImport",
+      "#resumeForm > .form-grid:first-child"
+    ]);
+    mark("summary", ["#editorSummary", '[name="summary"]']);
+    mark("education", ["#editorEducation", "#educationList"]);
+    mark("experience", ["#editorExperience", "#experienceList"]);
+    mark("projects", ["#editorProjects", "#projectList"]);
+    mark("certifications", ["#editorCertifications", "#certificationList"]);
+    mark("technicalSkills", [
+      "#editorSkills",
+      '[data-section-name="technicalSkills"]',
+      '[name="technicalSkills"]'
+    ]);
+    mark("softSkills", [
+      '[data-section-name="softSkills"]',
+      '[name="softSkills"]'
+    ]);
+    mark("languages", ["#editorLanguages", '[name="languages"]']);
+    mark("hobbies", ["#editorHobbies", '[data-section-name="hobbiesField"]', '[name="hobbies"]']);
+
+    const customHeading = $('[data-section-name="customSections"]')?.closest(".section-heading");
+    if (customHeading) customHeading.dataset.mobileSection = "achievements";
+    const customHelp = $("#customSectionList")?.previousElementSibling;
+    if (customHelp?.classList.contains("section-help")) customHelp.dataset.mobileSection = "achievements";
+    mark("achievements", ["#customSectionList"]);
+
+    const designHeading = $('[data-section-name="design"]')?.closest(".section-heading");
+    if (designHeading) designHeading.dataset.mobileSection = "design";
+    mark("design", ["#resumeForm > .customize-grid", "#resumeForm > .editor-actions"]);
+    $$("#resumeForm > .form-divider").forEach(divider => divider.dataset.mobileSeparator = "true");
+
+    const summaryField = $('[name="summary"]');
+    const directFields = [
+      summaryField,
+      $('[name="technicalSkills"]'),
+      $('[name="softSkills"]'),
+      $('[name="languages"]'),
+      $('[name="hobbies"]')
+    ];
+    directFields.forEach(field => {
+      const label = field?.closest("label");
+      if (label?.classList.contains("field")) {
+        label.dataset.mobileSection = field.name === "summary" ? "summary" :
+          field.name === "technicalSkills" ? "technicalSkills" :
+          field.name === "softSkills" ? "softSkills" :
+          field.name === "languages" ? "languages" : "hobbies";
+      }
+    });
+    $('[data-section-name="technicalSkills"]')?.closest("label")?.setAttribute("data-mobile-section", "technicalSkills");
+    $('[data-section-name="softSkills"]')?.closest("label")?.setAttribute("data-mobile-section", "softSkills");
+    $('[data-section-name="hobbiesField"]')?.closest("label")?.setAttribute("data-mobile-section", "hobbies");
+  }
+
+  function isMobileEditorSectionComplete(key, data) {
+    if (key === "personalDetails") return !!data.fullName && !!(data.email || data.phone);
+    if (key === "summary") return !!data.summary;
+    if (key === "education") return data.education.some(item => item.degree || item.school);
+    if (key === "technicalSkills") return !!data.technicalSkills.trim();
+    if (key === "softSkills") return !!data.softSkills.trim();
+    if (key === "experience") return data.experience.some(item => item.role || item.company);
+    if (key === "projects") return data.projects.some(item => item.name);
+    if (key === "certifications") return data.certifications.some(item => item.name);
+    if (key === "achievements") return data.customSections.some(section =>
+      /award|achievement/i.test(section.title) && !!section.content
+    );
+    if (key === "languages") return !!data.languages.trim();
+    if (key === "hobbies") return !!data.hobbies.trim();
+    return true;
+  }
+
+  function setActiveMobileSection(index) {
+    mobileSectionIndex = Math.max(0, Math.min(index, MOBILE_EDITOR_SECTIONS.length - 1));
+    const activeKey = MOBILE_EDITOR_SECTIONS[mobileSectionIndex].key;
+    $$("[data-mobile-section]").forEach(element => {
+      element.classList.toggle("is-mobile-section-hidden", element.dataset.mobileSection !== activeKey);
+    });
+    renderMobileSectionNavigation(getData());
+  }
+
+  function renderMobileSectionNavigation(data = getData()) {
+    const list = $("#mobileSectionList");
+    if (!list) return;
+    list.innerHTML = MOBILE_EDITOR_SECTIONS.map((section, index) => {
+      const complete = isMobileEditorSectionComplete(section.key, data);
+      return `<li><button type="button" class="mobile-section-link${index === mobileSectionIndex ? " is-active" : ""}" data-mobile-section-index="${index}"${index === mobileSectionIndex ? ' aria-current="step"' : ""}>
+        <span>${escapeHTML(section.label)}</span>
+        <small class="${complete ? "is-complete" : ""}">${complete ? "Complete" : "Needs info"}</small>
+      </button></li>`;
+    }).join("");
+    $("#mobileSectionCount").textContent = `${mobileSectionIndex + 1} of ${MOBILE_EDITOR_SECTIONS.length}`;
+    $("#mobileSectionPrevious").disabled = mobileSectionIndex === 0;
+    $("#mobileSectionNext").disabled = mobileSectionIndex === MOBILE_EDITOR_SECTIONS.length - 1;
+  }
+
+  function setEditMode(enabled) {
+    editMode = enabled;
+    const workspace = $("#resume-workspace");
+    workspace.dataset.editMode = enabled ? "on" : "off";
+    const toggle = $("#editModeToggle");
+    toggle.setAttribute("aria-pressed", String(enabled));
+    toggle.textContent = `Edit Mode: ${enabled ? "On" : "Off"}`;
+    const mobileToggle = $("#mobileEditModeToggle");
+    mobileToggle.setAttribute("aria-pressed", String(enabled));
+    mobileToggle.textContent = `Edit Mode: ${enabled ? "On" : "Off"}`;
+    if (!enabled) {
+      setInlineEditingEnabled($("#resumePaper"), false);
+      mobilePreviewVisible = true;
+      $("#resumeExportMenu").hidden = true;
+    } else {
+      mobilePreviewVisible = false;
+    }
+    updateResponsiveControls();
+  }
+
+  function updateResponsiveControls() {
+    const isMobile = window.matchMedia("(max-width: 760px)").matches;
+    const previewHidden = isMobile && editMode && !mobilePreviewVisible;
+    $("#resume-workspace").toggleAttribute("data-mobile-preview-hidden", previewHidden);
+    $("#previewVisibilityToggle").setAttribute("aria-expanded", String(!previewHidden));
+    $("#previewVisibilityToggle").textContent = previewHidden ? "Show Preview" : "Hide Preview";
+    if (!isMobile || !editMode) mobilePreviewVisible = !isMobile || !editMode;
+  }
+
   function saveData() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(getData()));
@@ -1413,6 +1568,7 @@
     renderPreview(data);
     scheduleResumeFit();
     renderManageSections(data);
+    renderMobileSectionNavigation(data);
     saveData();
   }
 
@@ -1965,6 +2121,90 @@
     window.setTimeout(() => window.print(), 180);
   }
 
+  async function downloadResumeImage(format) {
+    const name = getFormValue("fullName");
+    if (!name) {
+      form.elements.namedItem("fullName").focus();
+      showToast("Please enter your name before downloading.");
+      return;
+    }
+
+    const exportMenu = $("#resumeExportMenu");
+    const paper = $("#resumePaper");
+    const inlineEditing = paper.hasAttribute("data-inline-editing");
+    const styleProperties = ["width", "max-width", "min-height", "height", "aspect-ratio", "zoom", "transform", "transition", "box-shadow", "--resume-fit-scale"];
+    const previousStyles = new Map(styleProperties.map(property => [property, paper.style.getPropertyValue(property)]));
+    const button = $(`[data-image-format="${format}"]`, exportMenu);
+    button.disabled = true;
+    button.textContent = "Preparing image…";
+    setInlineEditingEnabled(paper, false);
+
+    try {
+      const renderCanvas = await loadExternalScript("html2canvasScript", "/vendor/html2canvas.min.js", "html2canvas");
+      if (document.fonts?.ready) await document.fonts.ready;
+      const resumeImages = [...paper.querySelectorAll("img")].filter(image => image.hasAttribute("src"));
+      await Promise.all(resumeImages.map(image => image.decode()));
+
+      paper.style.setProperty("width", "595px");
+      paper.style.setProperty("max-width", "none");
+      paper.style.setProperty("min-height", "842px");
+      paper.style.setProperty("height", "auto");
+      paper.style.setProperty("aspect-ratio", "auto");
+      paper.style.setProperty("zoom", "1");
+      paper.style.setProperty("transform", "none");
+      paper.style.setProperty("transition", "none");
+      paper.style.setProperty("box-shadow", "none");
+      paper.style.setProperty("--resume-fit-scale", "1");
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      const { width, height } = paper.getBoundingClientRect();
+      const maxCanvasSide = 16000;
+      const maxCanvasArea = 16000000;
+      const scale = Math.min(
+        3,
+        maxCanvasSide / Math.max(width, height),
+        Math.sqrt(maxCanvasArea / (width * height))
+      );
+      const canvas = await renderCanvas(paper, {
+        scale,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        windowWidth: 1100,
+        windowHeight: Math.max(1400, paper.scrollHeight + 100)
+      });
+      const mimeType = format === "jpeg" ? "image/jpeg" : "image/png";
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(
+        result => result ? resolve(result) : reject(new Error("The browser could not create the resume image.")),
+        mimeType,
+        format === "jpeg" ? 0.96 : undefined
+      ));
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${sanitizeFileName(name)}-resume.${format === "jpeg" ? "jpg" : "png"}`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Resume downloaded as ${format === "jpeg" ? "JPG" : "PNG"}.`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "The resume image could not be created.";
+      showToast(`Image export failed: ${message}`);
+    } finally {
+      styleProperties.forEach(property => {
+        const previousValue = previousStyles.get(property);
+        if (previousValue) paper.style.setProperty(property, previousValue);
+        else paper.style.removeProperty(property);
+      });
+      setInlineEditingEnabled(paper, inlineEditing && editMode);
+      button.disabled = false;
+      button.textContent = format === "jpeg" ? "Download as JPG" : "Download as PNG";
+      scheduleResumeFit();
+    }
+  }
+
   function downloadWord() {
     const data = getData();
     const name = data.fullName || "resume";
@@ -2035,11 +2275,32 @@
     setInlineEditingEnabled($("#resumePaper"), enabled);
     if (enabled) $("#inlineEditHint").hidden = false;
   });
+  $("#editModeToggle").addEventListener("click", () => setEditMode(!editMode));
+  $("#mobileEditModeToggle").addEventListener("click", () => setEditMode(!editMode));
+  $("#previewVisibilityToggle").addEventListener("click", () => {
+    mobilePreviewVisible = !mobilePreviewVisible;
+    updateResponsiveControls();
+  });
+  $("#mobileSectionList").addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("[data-mobile-section-index]");
+    if (button) setActiveMobileSection(Number(button.dataset.mobileSectionIndex));
+  });
+  $("#mobileSectionPrevious").addEventListener("click", () => setActiveMobileSection(mobileSectionIndex - 1));
+  $("#mobileSectionNext").addEventListener("click", () => setActiveMobileSection(mobileSectionIndex + 1));
+  $("#resumeExportMenu").addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("[data-image-format]");
+    if (!button) return;
+    downloadResumeImage(button.dataset.imageFormat);
+  });
   $("#resumePaper").addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
+    $("#resumeExportMenu").hidden = false;
     const paper = $("#resumePaper");
     const editable = event.target.closest("[data-inline-field], [data-inline-entry], [data-inline-skill], [data-inline-section-name], [data-inline-custom]");
     if (editable) {
+      if (!editMode) return;
       if (!paper.hasAttribute("data-inline-editing")) setInlineEditingEnabled(paper, true);
       editable.focus();
       const section = editable.closest("[data-preview-section]");
@@ -2047,7 +2308,17 @@
       return;
     }
     const section = event.target.closest("[data-preview-section]");
-    if (section) focusEditorSection(section.dataset.previewSection);
+    if (section && editMode) focusEditorSection(section.dataset.previewSection);
+  });
+  $("#resumePaper").addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && event.target === $("#resumePaper")) {
+      event.preventDefault();
+      $("#resumeExportMenu").hidden = false;
+    }
+  });
+  document.addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest("#resumePaper, #resumeExportMenu")) $("#resumeExportMenu").hidden = true;
   });
   $("#saveChangesButton").addEventListener("click", () => {
     refresh();
@@ -2351,6 +2622,10 @@
     setNavigationMenuOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
   });
   document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$("#resumeExportMenu").hidden) {
+      $("#resumeExportMenu").hidden = true;
+      return;
+    }
     if (event.key === "Escape" && $("#templatePreviewDialog").open) {
       $("#templatePreviewDialog").close();
       activePreviewTemplate = null;
@@ -2382,7 +2657,10 @@
     $("#zoomLabel").textContent = `${zoom}%`;
   }
   window.addEventListener("afterprint", scheduleResumeFit);
-  window.addEventListener("resize", scheduleResumeFit);
+  window.addEventListener("resize", () => {
+    scheduleResumeFit();
+    updateResponsiveControls();
+  });
   $("#resetButton").addEventListener("click", () => {
     if (confirm("Clear all resume details? Your current edits will be replaced.")) {
       populateForm(emptyResume);
@@ -2392,6 +2670,8 @@
 
   $("#copyrightYear").textContent = String(new Date().getFullYear());
 
+  setMobileEditorSections();
+  setActiveMobileSection(0);
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     const savedData = saved ? removeLegacySample(JSON.parse(saved)) : emptyResume;
@@ -2401,6 +2681,7 @@
   }
   addSubjectRow(false);
   addSubjectRow(false);
+  setEditMode(true);
   loadStudyTasks();
   const initialView = viewFromLocation();
   showView(initialView, initialView !== "home");

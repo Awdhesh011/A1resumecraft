@@ -503,7 +503,10 @@
       <div class="intro">
         <div class="editor-toolbar-links">
           <a class="editor-template-link" href="#resume-templates" data-view-link="templates"><span aria-hidden="true">←</span> Browse templates</a>
-          <button class="button button-quiet save-changes-button" id="saveChangesButton" type="button">Save changes</button>
+          <div class="editor-toolbar-actions">
+            <button class="button button-quiet preview-visibility-toggle" id="previewVisibilityToggle" type="button" aria-expanded="false" aria-controls="paperStage">Show Preview</button>
+            <button class="button button-quiet save-changes-button" id="saveChangesButton" type="button">Save changes</button>
+          </div>
         </div>
         <div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT CHAPTER STARTS HERE</div>
         <h2 id="resumeTitle" tabindex="-1">Build a resume<br><span>that opens doors.</span></h2>
@@ -515,6 +518,21 @@
         <div class="progress-track"><span id="progressBar"></span></div>
         <p id="progressHint">Add your details to get started.</p>
       </div>
+
+      <nav class="mobile-section-nav" id="mobileSectionNav" aria-label="Resume editor sections">
+        <div class="mobile-section-nav-heading">
+          <div><span class="side-card-kicker">YOUR RESUME</span><strong>Choose a section</strong></div>
+          <div class="mobile-section-nav-meta">
+            <button class="edit-mode-toggle mobile-edit-mode-toggle" id="mobileEditModeToggle" type="button" aria-pressed="true">Edit Mode: On</button>
+            <span id="mobileSectionCount" aria-live="polite"></span>
+          </div>
+        </div>
+        <ol class="mobile-section-list" id="mobileSectionList"></ol>
+        <div class="mobile-section-controls">
+          <button type="button" class="button button-quiet" id="mobileSectionPrevious">Previous</button>
+          <button type="button" class="button button-primary" id="mobileSectionNext">Next</button>
+        </div>
+      </nav>
 
       <section class="resume-import" aria-labelledby="resumeImportTitle">
         <div class="resume-import-copy">
@@ -694,6 +712,7 @@
         <div class="preview-title"><span class="live-dot"></span><div><strong>Live preview</strong><small>Your resume, in real time</small><small class="inline-edit-hint" id="inlineEditHint" hidden>Click any resume text to edit</small></div></div>
         <div class="preview-tools">
           <span class="page-indicator" id="pageIndicator" aria-live="polite">A4 · 1 page</span>
+          <button class="edit-mode-toggle" id="editModeToggle" type="button" aria-pressed="true">Edit Mode: On</button>
           <button class="inline-edit-toggle" id="inlineEditToggle" type="button" aria-pressed="false">Click to edit</button>
           <button class="icon-button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
           <span id="zoomLabel">100%</span>
@@ -701,7 +720,7 @@
         </div>
       </div>
       <div class="paper-stage" id="paperStage">
-        <article class="resume-paper template-modern" id="resumePaper" aria-label="Resume document">
+        <article class="resume-paper template-modern" id="resumePaper" aria-label="Resume document" tabindex="0">
           <div class="resume-header">
             <div class="resume-name-block"><img id="previewPhoto" class="resume-photo" alt="" hidden><div class="resume-name-copy"><h1 id="previewName">Your Name</h1><p id="previewTitle">Professional Title</p></div></div>
             <div class="resume-contact" id="previewContact"></div>
@@ -719,6 +738,11 @@
             <div id="customSectionsPreview" class="custom-sections-preview"></div>
           </div>
         </article>
+        <div class="resume-export-menu" id="resumeExportMenu" role="group" aria-label="Download resume as an image" hidden>
+          <strong>Download resume image</strong>
+          <button type="button" data-image-format="png">Download as PNG</button>
+          <button type="button" data-image-format="jpeg">Download as JPG</button>
+        </div>
       </div>
       <div class="preview-footnote"><span class="footnote-icon">✦</span><span><strong>Looking good.</strong> Keep your resume clear, relevant, and tailored to the role.</span></div>
     </section>

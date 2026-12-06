@@ -2551,3 +2551,112 @@ body[data-active-view="jpgToPdf"] .home-cta { display: none !important; }
   .builder-sidebar { display: none !important; }
   #resumePaper[data-inline-editing] [data-inline-editable] { outline: 0 !important; }
 }
+
+.edit-mode-toggle {
+  min-height: 31px;
+  padding: 0 10px;
+  border: 1px solid #dfe5ef;
+  border-radius: 8px;
+  background: #f3f7fd;
+  color: #315f9d;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.editor-toolbar-actions { display: flex; align-items: center; gap: 7px; }
+.edit-mode-toggle[aria-pressed="false"] { background: #fff; color: #66748a; }
+.preview-visibility-toggle, .mobile-section-nav, .mobile-edit-mode-toggle { display: none; }
+.resume-export-menu {
+  position: absolute;
+  z-index: 8;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  gap: 5px;
+  width: 185px;
+  padding: 10px;
+  border: 1px solid #e1e6ef;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .98);
+  box-shadow: 0 12px 30px rgba(31, 42, 74, .16);
+}
+.resume-export-menu[hidden] { display: none; }
+.resume-export-menu strong { padding: 2px 4px 5px; color: #3b4960; font-size: 10px; }
+.resume-export-menu button {
+  min-height: 33px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #f5f7fb;
+  color: #3b4960;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+}
+.resume-export-menu button:hover { background: #edf1ff; color: #4452cc; }
+.resume-export-menu button:disabled { opacity: .6; cursor: wait; }
+#resumePaper { cursor: pointer; }
+#resume-workspace[data-edit-mode="off"] { grid-template-columns: minmax(0, 1fr); }
+#resume-workspace[data-edit-mode="off"] .editor-panel,
+#resume-workspace[data-edit-mode="off"] .builder-sidebar,
+#resume-workspace[data-edit-mode="off"] #inlineEditToggle { display: none; }
+#resume-workspace[data-edit-mode="off"] .preview-panel { width: min(100%, 980px); margin-inline: auto; }
+
+@media (max-width: 760px) {
+  #resume-workspace[data-mobile-preview-hidden] .preview-panel { display: none; }
+  .preview-visibility-toggle { display: inline-flex; min-height: 31px; padding-inline: 9px; font-size: 9px; }
+  .editor-toolbar-actions { gap: 5px; }
+  .mobile-section-nav {
+    display: block;
+    margin: -8px 0 17px;
+    padding: 12px;
+    border: 1px solid #e3e9f1;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #fff, #f8faff);
+  }
+  .mobile-section-nav-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+  .mobile-section-nav-heading > div { display: grid; gap: 3px; }
+  .mobile-section-nav-heading strong { color: #2f4059; font: 750 12px "Manrope", sans-serif; }
+  .mobile-section-nav-meta { display: flex; align-items: center; gap: 6px; }
+  .mobile-section-nav-meta > span { color: #7d8ba0; font-size: 9px; font-weight: 700; }
+  .mobile-edit-mode-toggle { display: inline-flex; min-height: 28px; padding-inline: 7px; font-size: 8px; }
+  .mobile-section-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    max-height: 210px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mobile-section-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    width: 100%;
+    min-height: 35px;
+    padding: 5px 7px;
+    border: 1px solid #e8ecf3;
+    border-radius: 8px;
+    background: #fff;
+    color: #48566c;
+    text-align: left;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .mobile-section-link.is-active { border-color: #bfc8fa; background: #f0f2ff; color: #4653c8; }
+  .mobile-section-link small { flex: 0 0 auto; color: #a07646; font-size: 7px; font-weight: 650; }
+  .mobile-section-link small.is-complete { color: #26815d; }
+  .mobile-section-controls { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; }
+  .mobile-section-controls .button { min-height: 34px; padding-inline: 11px; font-size: 9px; }
+  .mobile-section-controls .button:disabled { opacity: .5; cursor: not-allowed; }
+  .is-mobile-section-hidden { display: none !important; }
+  [data-mobile-separator] { display: none !important; }
+  #resume-workspace[data-edit-mode="off"] .preview-panel { width: 100%; }
+  .preview-tools { gap: 5px; }
+  .edit-mode-toggle { padding-inline: 8px; font-size: 9px; }
+  .inline-edit-toggle { min-height: 31px; }
+  .paper-stage { position: relative; }
+}

@@ -78,6 +78,11 @@ app.get("/vendor/pdf-lib.min.js", (_req, res, next) => {
     if (error) next(error);
   });
 });
+app.get("/vendor/html2canvas.min.js", (_req, res, next) => {
+  res.sendFile(path.join(__dirname, "node_modules", "html2canvas", "dist", "html2canvas.min.js"), error => {
+    if (error) next(error);
+  });
+});
 app.use(express.static(publicDir));
 
 app.post("/api/pdf/merge", async (req, res) => {
